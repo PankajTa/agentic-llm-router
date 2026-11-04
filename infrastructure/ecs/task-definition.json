@@ -1,0 +1,49 @@
+[
+  {
+    "name": "${family}",
+    "image": "${image}",
+    "essential": true,
+    "portMappings": [
+      {
+        "containerPort": ${port},
+        "hostPort": ${port},
+        "protocol": "tcp"
+      }
+    ],
+    "environment": [
+      {
+        "name": "AWS_REGION",
+        "value": "${aws_region}"
+      },
+      {
+        "name": "MAX_FALLBACK_ATTEMPTS",
+        "value": "3"
+      },
+      {
+        "name": "HEALTH_FAILURE_COOLDOWN_SECONDS",
+        "value": "60"
+      }
+    ],
+    "secrets": ${secrets_json},
+    "healthCheck": {
+      "command": [
+        "CMD",
+        "python",
+        "-c",
+        "import urllib.request; urllib.request.urlopen('http://127.0.0.1:${port}/health/live')"
+      ],
+      "interval": 30,
+      "timeout": 5,
+      "retries": 3,
+      "startPeriod": 15
+    },
+    "logConfiguration": {
+      "logDriver": "awslogs",
+      "options": {
+        "awslogs-group": "${log_group}",
+        "awslogs-region": "${aws_region}",
+        "awslogs-stream-prefix": "router"
+      }
+    }
+  }
+]
